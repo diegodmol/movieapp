@@ -195,6 +195,7 @@ class HomeViewModelTest {
         id = id,
         title = "Filme $id",
         posterUrl = null,
+        backdropUrl = null,
         releaseYear = "2024",
         voteAverage = 7.0
     )

@@ -17,12 +17,14 @@ class MovieMappersTest {
             id = 1,
             title = "  Matrix  ",
             posterPath = "/abc123.jpg",
+            backdropPath = "/wide456.jpg",
             releaseDate = "1999-03-31",
             voteAverage = 8.7
         ).toDomainOrNull()!!
 
         assertEquals("Matrix", movie.title)
         assertEquals("https://image.tmdb.org/t/p/w500/abc123.jpg", movie.posterUrl)
+        assertEquals("https://image.tmdb.org/t/p/w780/wide456.jpg", movie.backdropUrl)
         assertEquals("1999", movie.releaseYear)
         assertEquals(8.7, movie.voteAverage, 0.0)
     }

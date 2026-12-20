@@ -47,6 +47,7 @@ fun MovieDto.toDomainOrNull(): Movie? {
         id = validId,
         title = validTitle,
         posterUrl = imageUrl(posterPath, POSTER_SIZE),
+        backdropUrl = imageUrl(backdropPath, BACKDROP_SIZE),
         releaseYear = yearOf(releaseDate),
         voteAverage = voteAverage.toVote()
     )

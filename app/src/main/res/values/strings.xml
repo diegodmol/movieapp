@@ -2,8 +2,11 @@
     <string name="app_name">CineApp</string>
 
     <!-- Home -->
+    <string name="home_tagline">O que vamos assistir hoje?</string>
+    <string name="home_featured">Em destaque</string>
     <string name="search_placeholder">Buscar filmes…</string>
     <string name="search_clear">Limpar busca</string>
+    <string name="search_results_for">Resultados para “%1$s”</string>
     <string name="category_popular">Populares</string>
     <string name="category_top_rated">Mais Bem Avaliados</string>
     <string name="category_now_playing">Em Cartaz</string>
@@ -11,7 +14,12 @@
     <string name="empty_movies_title">Nenhum filme encontrado</string>
     <string name="empty_movies_subtitle">Tente outra categoria.</string>
     <string name="empty_search_title">Sem resultados</string>
-    <string name="empty_search_subtitle">Tente buscar por outro título.</string>
+    <string name="empty_search_subtitle">Confira a grafia ou tente buscar por outro título.</string>
+    <plurals name="movies_count">
+        <item quantity="one">%d filme</item>
+        <item quantity="many">%d filmes</item>
+        <item quantity="other">%d filmes</item>
+    </plurals>
 
     <!-- Estados de erro -->
     <string name="error_title">Não foi possível carregar</string>
@@ -22,13 +30,35 @@
 
     <!-- Detalhes -->
     <string name="detail_back">Voltar</string>
-    <string name="detail_tagline">“%1$s”</string>
     <string name="detail_runtime">%1$dh %2$dmin</string>
-    <string name="detail_no_year">—</string>
+    <string name="detail_runtime_minutes">%1$dmin</string>
+    <string name="detail_no_value">—</string>
+    <string name="detail_rating">Nota</string>
+    <string name="detail_rating_none">Sem nota</string>
+    <string name="detail_duration">Duração</string>
+    <string name="detail_release">Lançamento</string>
     <string name="detail_synopsis">Sinopse</string>
     <string name="detail_synopsis_empty">Sinopse não disponível.</string>
+    <string name="detail_read_more">Ler mais</string>
+    <string name="detail_read_less">Ler menos</string>
     <string name="detail_cast">Elenco</string>
     <string name="detail_production">Produção</string>
 
+    <!-- Status do filme (a TMDB retorna sempre em inglês, mesmo com language=pt-BR) -->
+    <string name="status_released">Lançado</string>
+    <string name="status_post_production">Pós-produção</string>
+    <string name="status_in_production">Em produção</string>
+    <string name="status_planned">Planejado</string>
+    <string name="status_rumored">Rumor</string>
+    <string name="status_canceled">Cancelado</string>
+
+    <!-- Avaliação -->
     <string name="rating_format">%1$.1f</string>
+    <string name="rating_out_of_ten">/10</string>
+
+    <!-- Acessibilidade -->
+    <string name="loading">Carregando…</string>
+    <string name="a11y_rating">Nota %1$.1f de 10</string>
+    <string name="a11y_open_details">Abrir detalhes</string>
+    <string name="a11y_featured_page">Destaque %1$d de %2$d</string>
 </resources>

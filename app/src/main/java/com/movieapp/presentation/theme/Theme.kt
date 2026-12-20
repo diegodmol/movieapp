@@ -1,40 +1,74 @@
 package com.movieapp.presentation.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.unit.dp
 
 // App é "dark-first" por natureza (experiência de cinema), mas mantemos
-// um fallback claro coerente caso o sistema force light mode.
+// um fallback claro coerente caso o sistema esteja em modo claro.
 private val DarkColors = darkColorScheme(
     primary = CinemaGold,
     onPrimary = CinemaBlack,
+    primaryContainer = CinemaGoldContainer,
+    onPrimaryContainer = CinemaOnGoldContainer,
     secondary = CinemaRed,
     onSecondary = CinemaCream,
+    // Usado por botões tonais (ex.: "Tentar novamente"): sem isso, cai no roxo padrão do M3
+    secondaryContainer = CinemaContainerHighest,
+    onSecondaryContainer = CinemaCream,
     background = CinemaBlack,
     onBackground = CinemaCream,
-    surface = CinemaSurface,
+    surface = CinemaBlack,
     onSurface = CinemaCream,
-    surfaceVariant = CinemaSurfaceElevated,
+    surfaceVariant = CinemaContainerHigh,
     onSurfaceVariant = CinemaGrayLight,
+    surfaceContainerLowest = CinemaContainerLowest,
+    surfaceContainerLow = CinemaContainerLow,
+    surfaceContainer = CinemaContainer,
+    surfaceContainerHigh = CinemaContainerHigh,
+    surfaceContainerHighest = CinemaContainerHighest,
     error = CinemaError,
-    outline = CinemaGray
+    outline = CinemaGray,
+    outlineVariant = CinemaOutlineVariant
 )
 
 private val LightColors = lightColorScheme(
-    primary = CinemaGoldMuted,
-    onPrimary = Color_White,
+    primary = GoldDeep,
+    onPrimary = PaperContainerLowest,
+    primaryContainer = GoldDeepContainer,
+    onPrimaryContainer = CinemaBlack,
     secondary = CinemaRed,
-    onSecondary = Color_White,
-    background = Color_White,
+    onSecondary = PaperContainerLowest,
+    secondaryContainer = PaperContainerHighest,
+    onSecondaryContainer = CinemaBlack,
+    background = PaperWhite,
     onBackground = CinemaBlack,
-    surface = Color_White,
+    surface = PaperWhite,
     onSurface = CinemaBlack,
-    surfaceVariant = Color_LightGray,
-    onSurfaceVariant = CinemaGray,
-    error = CinemaError
+    surfaceVariant = PaperContainerHigh,
+    onSurfaceVariant = InkGray,
+    surfaceContainerLowest = PaperContainerLowest,
+    surfaceContainerLow = PaperContainerLow,
+    surfaceContainer = PaperContainer,
+    surfaceContainerHigh = PaperContainerHigh,
+    surfaceContainerHighest = PaperContainerHighest,
+    error = ErrorDeep,
+    outline = CinemaGray,
+    outlineVariant = InkOutlineVariant
+)
+
+/** Cantos generosos e consistentes: pôsteres usam large, destaques usam extraLarge. */
+private val MovieShapes = Shapes(
+    extraSmall = RoundedCornerShape(6.dp),
+    small = RoundedCornerShape(10.dp),
+    medium = RoundedCornerShape(14.dp),
+    large = RoundedCornerShape(18.dp),
+    extraLarge = RoundedCornerShape(28.dp)
 )
 
 @Composable
@@ -49,6 +83,7 @@ fun MovieAppTheme(
     MaterialTheme(
         colorScheme = colorScheme,
         typography = MovieTypography,
+        shapes = MovieShapes,
         content = content
     )
 }

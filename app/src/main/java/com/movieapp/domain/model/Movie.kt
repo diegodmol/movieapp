@@ -8,6 +8,8 @@ data class Movie(
     val id: Int,
     val title: String,
     val posterUrl: String?,
+    /** Imagem horizontal, usada no carrossel de destaques. */
+    val backdropUrl: String?,
     val releaseYear: String?,
     val voteAverage: Double
 )
