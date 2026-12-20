@@ -1,5 +1,6 @@
 package com.movieapp.presentation.screen.home
 
+import androidx.lifecycle.SavedStateHandle
 import com.movieapp.domain.model.DataError
 import com.movieapp.domain.model.DataResult
 import com.movieapp.domain.model.Movie
@@ -13,6 +14,7 @@ import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
@@ -44,7 +46,7 @@ class HomeViewModelTest {
     fun `carrega populares ao iniciar`() = runTest(dispatcher) {
         repository.moviesByCategory[MovieCategory.POPULAR] = listOf(movie(1))
 
-        val viewModel = HomeViewModel(repository)
+        val viewModel = HomeViewModel(repository, SavedStateHandle())
         advanceUntilIdle()
 
         val state = viewModel.uiState.value
@@ -57,7 +59,7 @@ class HomeViewModelTest {
     fun `erro ao carregar categoria aparece no estado da lista`() = runTest(dispatcher) {
         repository.moviesError = DataError.NETWORK
 
-        val viewModel = HomeViewModel(repository)
+        val viewModel = HomeViewModel(repository, SavedStateHandle())
         advanceUntilIdle()
 
         assertEquals(DataError.NETWORK, viewModel.uiState.value.error)
@@ -69,7 +71,7 @@ class HomeViewModelTest {
         repository.pendingByCategory[MovieCategory.POPULAR] = slowPopular
         repository.moviesByCategory[MovieCategory.TOP_RATED] = listOf(movie(2))
 
-        val viewModel = HomeViewModel(repository)
+        val viewModel = HomeViewModel(repository, SavedStateHandle())
         advanceUntilIdle() // POPULAR fica pendente
         viewModel.onCategorySelected(MovieCategory.TOP_RATED)
         advanceUntilIdle()
@@ -84,7 +86,7 @@ class HomeViewModelTest {
     @Test
     fun `busca respeita o debounce e envia o texto sanitizado`() = runTest(dispatcher) {
         repository.searchResults = listOf(movie(3))
-        val viewModel = HomeViewModel(repository)
+        val viewModel = HomeViewModel(repository, SavedStateHandle())
         advanceUntilIdle()
 
         viewModel.onSearchQueryChanged("  mat")
@@ -102,7 +104,7 @@ class HomeViewModelTest {
     fun `erro na busca fica separado do erro da lista`() = runTest(dispatcher) {
         repository.moviesByCategory[MovieCategory.POPULAR] = listOf(movie(1))
         repository.searchError = DataError.SERVER
-        val viewModel = HomeViewModel(repository)
+        val viewModel = HomeViewModel(repository, SavedStateHandle())
         advanceUntilIdle()
 
         viewModel.onSearchQueryChanged("matrix")
@@ -116,7 +118,7 @@ class HomeViewModelTest {
 
     @Test
     fun `texto sem conteudo pesquisavel nao chama a API`() = runTest(dispatcher) {
-        val viewModel = HomeViewModel(repository)
+        val viewModel = HomeViewModel(repository, SavedStateHandle())
         advanceUntilIdle()
 
         viewModel.onSearchQueryChanged("   \u200B ")
@@ -128,9 +130,65 @@ class HomeViewModelTest {
 
     @Test
     fun `campo de busca e limitado ao tamanho maximo`() = runTest(dispatcher) {
-        val viewModel = HomeViewModel(repository)
+        val viewModel = HomeViewModel(repository, SavedStateHandle())
         viewModel.onSearchQueryChanged("a".repeat(500))
         assertEquals(100, viewModel.uiState.value.searchQuery.length)
+    }
+
+    // ---- SavedStateHandle (sobrevivência à morte do processo) ----
+
+    @Test
+    fun `categoria e busca sao salvas e restauradas quando o processo e recriado`() = runTest(dispatcher) {
+        repository.moviesByCategory[MovieCategory.TOP_RATED] = listOf(movie(2))
+        repository.searchResults = listOf(movie(3))
+        val handle = SavedStateHandle()
+        val original = HomeViewModel(repository, handle)
+        advanceUntilIdle()
+
+        original.onCategorySelected(MovieCategory.TOP_RATED)
+        original.onSearchQueryChanged("matrix")
+        advanceUntilIdle()
+
+        // Simula a morte do processo: só o conteúdo do SavedStateHandle sobrevive
+        val restoredHandle = SavedStateHandle(handle.keys().associateWith { handle.get<Any>(it) })
+        repository.searchedQueries.clear()
+        val restored = HomeViewModel(repository, restoredHandle)
+        advanceUntilIdle()
+
+        val state = restored.uiState.value
+        assertEquals(MovieCategory.TOP_RATED, state.selectedCategory)
+        assertEquals(listOf(2), state.movies.map { it.id })
+        assertEquals("matrix", state.searchQuery)
+        assertEquals(listOf(3), state.searchResults.map { it.id })
+    }
+
+    @Test
+    fun `busca restaurada e refeita na hora, sem esperar o debounce`() = runTest(dispatcher) {
+        val handle = SavedStateHandle(mapOf(HomeViewModel.KEY_SEARCH_QUERY to "up"))
+
+        HomeViewModel(repository, handle)
+        runCurrent() // executa o que já foi agendado, sem avançar o relógio virtual
+
+        assertEquals(listOf("up"), repository.searchedQueries)
+    }
+
+    @Test
+    fun `categoria salva invalida cai no padrao`() = runTest(dispatcher) {
+        val handle = SavedStateHandle(mapOf(HomeViewModel.KEY_CATEGORY to "CATEGORIA_REMOVIDA"))
+
+        val viewModel = HomeViewModel(repository, handle)
+
+        assertEquals(MovieCategory.POPULAR, viewModel.uiState.value.selectedCategory)
+    }
+
+    @Test
+    fun `sem estado salvo usa o padrao e nao busca nada`() = runTest(dispatcher) {
+        val viewModel = HomeViewModel(repository, SavedStateHandle())
+        advanceUntilIdle()
+
+        assertEquals(MovieCategory.POPULAR, viewModel.uiState.value.selectedCategory)
+        assertEquals("", viewModel.uiState.value.searchQuery)
+        assertTrue(repository.searchedQueries.isEmpty())
     }
 
     private fun movie(id: Int) = Movie(
