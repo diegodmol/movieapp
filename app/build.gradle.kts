@@ -20,13 +20,17 @@ val tmdbApiKey: String = localProperties.getProperty("TMDB_API_KEY")
 
 android {
     namespace = "com.movieapp"
-    // As bibliotecas atuais do Compose exigem compileSdk 37 (e AGP 9.2+)
-    compileSdk = 37
+    // Compose 1.13 e Coil 3.7 exigem compileSdk 37.1 ou mais (versão menor da API 37)
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
 
     defaultConfig {
         applicationId = "com.movieapp"
-        // Lifecycle 2.10+ e o AndroidX atual exigem minSdk 23
-        minSdk = 23
+        // Navigation 2.10 exige minSdk 24
+        minSdk = 24
         targetSdk = 36
         versionCode = 1
         versionName = "1.0"

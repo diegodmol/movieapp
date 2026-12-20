@@ -45,7 +45,7 @@ app/src/main/java/com/movieapp/
    TMDB_API_KEY=sua_chave_aqui
    ```
    Em CI, use a variável de ambiente `TMDB_API_KEY`.
-3. Sincronize o Gradle e rode o app (`minSdk 23`, `compileSdk 37`, AGP 9.5 / Gradle 9.6 — use uma versão recente do Android Studio).
+3. Sincronize o Gradle e rode o app (`minSdk 24`, `compileSdk 37.1`, AGP 9.5 / Gradle 9.6 — use uma versão recente do Android Studio).
 
 ## Testes
 
