@@ -8,29 +8,37 @@ plugins {
     alias(libs.plugins.ksp)
 }
 
-// A API Key da TMDB vem do local.properties (que não é versionado), nunca do código.
-// Adicione a linha: TMDB_API_KEY=sua_chave_aqui
-val localProperties = Properties().apply {
+/**
+ * Lê a API Key da TMDB do local.properties (que não é versionado) ou da variável de ambiente
+ * TMDB_API_KEY (CI). A chave nunca fica no código.
+ * No local.properties da raiz do projeto: TMDB_API_KEY=sua_chave_aqui
+ *
+ * Fica numa função (e não em vals soltos no script) para evitar o erro
+ * "Overload resolution ambiguity" do compilador K2 em scripts .kts.
+ */
+fun readTmdbApiKey(): String {
+    val localProperties = Properties()
     val file = rootProject.file("local.properties")
-    if (file.exists()) file.inputStream().use { load(it) }
-}
-// trim(): um espaço sobrando no fim da linha invalidaria a chave na TMDB
-val tmdbApiKey: String = (
-    localProperties.getProperty("TMDB_API_KEY")
-        ?: providers.environmentVariable("TMDB_API_KEY").orNull
-        ?: ""
-    ).trim().removeSurrounding("\"")
+    if (file.exists()) file.inputStream().use { localProperties.load(it) }
 
-if (tmdbApiKey.isEmpty()) {
-    logger.warn(
-        "w: TMDB_API_KEY não configurada. Adicione TMDB_API_KEY=sua_chave no local.properties " +
-            "(raiz do projeto). Sem ela, todas as chamadas à TMDB retornam 401."
-    )
-} else if (tmdbApiKey.startsWith("eyJ")) {
-    logger.warn(
-        "w: TMDB_API_KEY parece ser o 'Token de Leitura da API' (v4). " +
-            "Use a 'Chave da API' (v3, 32 caracteres)."
-    )
+    // trim()/aspas: um espaço ou aspas sobrando invalidariam a chave na TMDB
+    val key = (
+        localProperties.getProperty("TMDB_API_KEY")
+            ?: providers.environmentVariable("TMDB_API_KEY").orNull
+            ?: ""
+        ).trim().removeSurrounding("\"")
+
+    when {
+        key.isEmpty() -> logger.warn(
+            "w: TMDB_API_KEY não configurada. Adicione TMDB_API_KEY=sua_chave no local.properties " +
+                "(raiz do projeto). Sem ela, todas as chamadas à TMDB retornam 401."
+        )
+        key.startsWith("eyJ") -> logger.warn(
+            "w: TMDB_API_KEY parece ser o 'Token de Leitura da API' (v4). " +
+                "Use a 'Chave da API' (v3, 32 caracteres)."
+        )
+    }
+    return key
 }
 val tmdbApiKey: String = localProperties.getProperty("d7d8e6338ae47392eacf2a6606330f8c")
     ?: providers.environmentVariable("d7d8e6338ae47392eacf2a6606330f8c").orNull
@@ -55,7 +63,7 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        buildConfigField("String", "TMDB_API_KEY", "\"$tmdbApiKey\"")
+        buildConfigField("String", "TMDB_API_KEY", "\"${readTmdbApiKey()}\"")
         buildConfigField("String", "TMDB_BASE_URL", "\"https://api.themoviedb.org/3/\"")
     }
 
