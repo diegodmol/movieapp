@@ -40,9 +40,6 @@ fun readTmdbApiKey(): String {
     }
     return key
 }
-val tmdbApiKey: String = localProperties.getProperty("d7d8e6338ae47392eacf2a6606330f8c")
-    ?: providers.environmentVariable("d7d8e6338ae47392eacf2a6606330f8c").orNull
-    ?: ""
 
 android {
     namespace = "com.movieapp"
