@@ -14,8 +14,8 @@ val localProperties = Properties().apply {
     val file = rootProject.file("local.properties")
     if (file.exists()) file.inputStream().use { load(it) }
 }
-val tmdbApiKey: String = localProperties.getProperty("TMDB_API_KEY")
-    ?: providers.environmentVariable("TMDB_API_KEY").orNull
+val tmdbApiKey: String = localProperties.getProperty("d7d8e6338ae47392eacf2a6606330f8c")
+    ?: providers.environmentVariable("d7d8e6338ae47392eacf2a6606330f8c").orNull
     ?: ""
 
 android {
