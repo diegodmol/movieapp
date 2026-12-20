@@ -53,7 +53,7 @@ app/src/main/java/com/movieapp/
 ./gradlew testDebugUnitTest
 ```
 
-Cobrem os mappers (integridade dos dados da API), a sanitização da busca e o `HomeViewModel`.
+Cobrem os mappers (integridade dos dados da API), a sanitização da busca, o `MovieRepositoryImpl` (mapeamento de erros e tolerância à falha do elenco) e os ViewModels `HomeViewModel` e `MovieDetailViewModel` (este roda com Robolectric, por causa do `toRoute()`).
 
 ## Funcionalidades
 
