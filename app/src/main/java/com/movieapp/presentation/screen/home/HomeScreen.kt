@@ -28,15 +28,20 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.movieapp.R
+import com.movieapp.domain.model.Movie
 import com.movieapp.domain.model.MovieCategory
 import com.movieapp.presentation.components.EmptyState
 import com.movieapp.presentation.components.ErrorState
 import com.movieapp.presentation.components.LoadingState
 import com.movieapp.presentation.components.MovieCard
+import com.movieapp.presentation.components.labelRes
+import com.movieapp.presentation.components.messageRes
 import androidx.compose.foundation.lazy.grid.items as gridItems
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -52,7 +57,7 @@ fun HomeScreen(
             TopAppBar(
                 title = {
                     Text(
-                        text = "CineApp",
+                        text = stringResource(R.string.app_name),
                         style = MaterialTheme.typography.headlineMedium,
                         color = MaterialTheme.colorScheme.primary
                     )
@@ -73,11 +78,11 @@ fun HomeScreen(
                     .padding(horizontal = 16.dp, vertical = 8.dp)
             )
 
-            if (uiState.searchQuery.isNotBlank()) {
+            if (uiState.isSearchMode) {
                 SearchResultsContent(
-                    isSearching = uiState.isSearching,
-                    results = uiState.searchResults,
-                    onMovieClick = onMovieClick
+                    uiState = uiState,
+                    onMovieClick = onMovieClick,
+                    onRetryClick = viewModel::onSearchRetryClick
                 )
             } else {
                 CategoryChips(
@@ -107,7 +112,7 @@ private fun SearchField(
         value = query,
         onValueChange = onQueryChange,
         modifier = modifier,
-        placeholder = { Text("Buscar filmes...") },
+        placeholder = { Text(stringResource(R.string.search_placeholder)) },
         singleLine = true,
         leadingIcon = {
             Icon(Icons.Filled.Search, contentDescription = null)
@@ -115,7 +120,7 @@ private fun SearchField(
         trailingIcon = {
             if (query.isNotBlank()) {
                 IconButton(onClick = { onQueryChange("") }) {
-                    Icon(Icons.Filled.Clear, contentDescription = "Limpar busca")
+                    Icon(Icons.Filled.Clear, contentDescription = stringResource(R.string.search_clear))
                 }
             }
         },
@@ -140,7 +145,7 @@ private fun CategoryChips(
             FilterChip(
                 selected = category == selectedCategory,
                 onClick = { onCategorySelected(category) },
-                label = { Text(category.displayName) },
+                label = { Text(stringResource(category.labelRes())) },
                 colors = FilterChipDefaults.filterChipColors(
                     selectedContainerColor = MaterialTheme.colorScheme.primary,
                     selectedLabelColor = MaterialTheme.colorScheme.onPrimary
@@ -159,15 +164,15 @@ private fun MainContent(
     when {
         uiState.isLoading -> LoadingState(modifier = Modifier.fillMaxSize())
 
-        uiState.errorMessage != null -> ErrorState(
-            message = uiState.errorMessage,
+        uiState.error != null -> ErrorState(
+            message = stringResource(uiState.error.messageRes()),
             onRetryClick = onRetryClick,
             modifier = Modifier.fillMaxSize()
         )
 
         uiState.movies.isEmpty() -> EmptyState(
-            title = "Nenhum filme encontrado",
-            subtitle = "Tente outra categoria.",
+            title = stringResource(R.string.empty_movies_title),
+            subtitle = stringResource(R.string.empty_movies_subtitle),
             modifier = Modifier.fillMaxSize()
         )
 
@@ -180,7 +185,7 @@ private fun MainContent(
 
 @Composable
 private fun MovieGrid(
-    movies: List<com.movieapp.domain.model.Movie>,
+    movies: List<Movie>,
     onMovieClick: (Int) -> Unit
 ) {
     LazyVerticalGrid(
@@ -202,18 +207,25 @@ private fun MovieGrid(
 
 @Composable
 private fun SearchResultsContent(
-    isSearching: Boolean,
-    results: List<com.movieapp.domain.model.Movie>,
-    onMovieClick: (Int) -> Unit
+    uiState: HomeUiState,
+    onMovieClick: (Int) -> Unit,
+    onRetryClick: () -> Unit
 ) {
     when {
-        isSearching -> LoadingState(modifier = Modifier.fillMaxSize())
-        results.isEmpty() -> EmptyState(
-            title = "Sem resultados",
-            subtitle = "Tente buscar por outro título.",
+        uiState.isSearching -> LoadingState(modifier = Modifier.fillMaxSize())
+
+        uiState.searchError != null -> ErrorState(
+            message = stringResource(uiState.searchError.messageRes()),
+            onRetryClick = onRetryClick,
             modifier = Modifier.fillMaxSize()
         )
 
-        else -> MovieGrid(movies = results, onMovieClick = onMovieClick)
+        uiState.searchResults.isEmpty() -> EmptyState(
+            title = stringResource(R.string.empty_search_title),
+            subtitle = stringResource(R.string.empty_search_subtitle),
+            modifier = Modifier.fillMaxSize()
+        )
+
+        else -> MovieGrid(movies = uiState.searchResults, onMovieClick = onMovieClick)
     }
 }

@@ -15,8 +15,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.movieapp.R
 
 @Composable
 fun LoadingState(modifier: Modifier = Modifier) {
@@ -49,7 +51,7 @@ fun ErrorState(
             modifier = Modifier.padding(bottom = 16.dp)
         )
         Text(
-            text = "Não foi possível carregar",
+            text = stringResource(R.string.error_title),
             style = MaterialTheme.typography.titleLarge,
             color = MaterialTheme.colorScheme.onBackground,
             textAlign = TextAlign.Center
@@ -62,7 +64,7 @@ fun ErrorState(
             modifier = Modifier.padding(top = 8.dp, bottom = 24.dp)
         )
         Button(onClick = onRetryClick) {
-            Text("Tentar novamente")
+            Text(stringResource(R.string.error_retry))
         }
     }
 }

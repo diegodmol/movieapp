@@ -3,9 +3,10 @@ package com.movieapp.presentation.screen.home
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.movieapp.domain.model.DataResult
+import com.movieapp.domain.model.MAX_SEARCH_QUERY_LENGTH
 import com.movieapp.domain.model.MovieCategory
-import com.movieapp.domain.usecase.GetMoviesUseCase
-import com.movieapp.domain.usecase.SearchMoviesUseCase
+import com.movieapp.domain.model.sanitizeSearchQuery
+import com.movieapp.domain.repository.MovieRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -18,13 +19,13 @@ import javax.inject.Inject
 
 @HiltViewModel
 class HomeViewModel @Inject constructor(
-    private val getMoviesUseCase: GetMoviesUseCase,
-    private val searchMoviesUseCase: SearchMoviesUseCase
+    private val repository: MovieRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(HomeUiState())
     val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
 
+    private var moviesJob: Job? = null
     private var searchJob: Job? = null
 
     init {
@@ -40,48 +41,55 @@ class HomeViewModel @Inject constructor(
         loadMovies(_uiState.value.selectedCategory)
     }
 
-    fun onSearchQueryChanged(query: String) {
+    fun onSearchQueryChanged(input: String) {
+        // Limita o que fica no campo; a sanitização completa acontece antes da chamada à API
+        val query = input.take(MAX_SEARCH_QUERY_LENGTH)
         _uiState.update { it.copy(searchQuery = query) }
+        search(query, debounce = true)
+    }
+
+    fun onSearchRetryClick() {
+        search(_uiState.value.searchQuery, debounce = false)
+    }
+
+    private fun search(rawQuery: String, debounce: Boolean) {
         searchJob?.cancel()
 
-        if (query.isBlank()) {
-            _uiState.update { it.copy(searchResults = emptyList(), isSearching = false) }
+        val query = sanitizeSearchQuery(rawQuery)
+        if (query.isEmpty()) {
+            _uiState.update {
+                it.copy(searchResults = emptyList(), isSearching = false, searchError = null)
+            }
             return
         }
 
+        // Mostra o loading já durante o debounce, em vez de "Sem resultados"
+        _uiState.update { it.copy(isSearching = true, searchError = null) }
         searchJob = viewModelScope.launch {
-            delay(SEARCH_DEBOUNCE_MS) // Debounce para evitar chamadas excessivas à API
-            _uiState.update { it.copy(isSearching = true) }
-            when (val result = searchMoviesUseCase(query)) {
+            if (debounce) delay(SEARCH_DEBOUNCE_MS) // evita uma chamada à API por tecla
+            when (val result = repository.searchMovies(query)) {
                 is DataResult.Success -> _uiState.update {
                     it.copy(searchResults = result.data, isSearching = false)
                 }
                 is DataResult.Error -> _uiState.update {
-                    it.copy(isSearching = false, errorMessage = result.message)
+                    it.copy(searchResults = emptyList(), isSearching = false, searchError = result.error)
                 }
             }
-        }
-    }
-
-    fun onSearchActiveChanged(active: Boolean) {
-        _uiState.update { it.copy(isSearchActive = active) }
-        if (!active) {
-            searchJob?.cancel()
-            _uiState.update { it.copy(searchQuery = "", searchResults = emptyList()) }
         }
     }
 
     private fun loadMovies(category: MovieCategory) {
-        viewModelScope.launch {
-            _uiState.update {
-                it.copy(selectedCategory = category, isLoading = true, errorMessage = null)
-            }
-            when (val result = getMoviesUseCase(category)) {
+        // Cancela a carga anterior: sem isso, a resposta de uma categoria antiga
+        // podia chegar por último e mostrar os filmes errados.
+        moviesJob?.cancel()
+        _uiState.update { it.copy(selectedCategory = category, isLoading = true, error = null) }
+        moviesJob = viewModelScope.launch {
+            when (val result = repository.getMovies(category)) {
                 is DataResult.Success -> _uiState.update {
                     it.copy(movies = result.data, isLoading = false)
                 }
                 is DataResult.Error -> _uiState.update {
-                    it.copy(isLoading = false, errorMessage = result.message)
+                    it.copy(movies = emptyList(), isLoading = false, error = result.error)
                 }
             }
         }

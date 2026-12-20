@@ -24,10 +24,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
+import com.movieapp.R
 import com.movieapp.domain.model.Movie
 
 /**
@@ -88,7 +90,7 @@ fun MovieCard(
             modifier = Modifier.padding(top = 8.dp)
         )
 
-        movie.releaseDate.take(4).takeIf { it.isNotBlank() }?.let { year ->
+        movie.releaseYear?.let { year ->
             Text(
                 text = year,
                 style = MaterialTheme.typography.bodyMedium,
@@ -119,7 +121,7 @@ fun RatingBadge(
                 .padding(end = 3.dp)
         )
         Text(
-            text = String.format("%.1f", rating),
+            text = stringResource(R.string.rating_format, rating),
             color = Color.White,
             fontSize = 12.sp,
             style = MaterialTheme.typography.labelSmall

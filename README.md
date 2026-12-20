@@ -25,9 +25,8 @@ app/src/main/java/com/movieapp/
 │   │   └── dto/         → Modelos brutos da API (DTOs)
 │   └── repository/      → Implementação do repositório + mappers DTO→Domain
 ├── domain/
-│   ├── model/            → Modelos de domínio puros (sem dependência de framework)
-│   ├── repository/       → Interface (contrato) do repositório
-│   └── usecase/          → Casos de uso (1 ação de negócio por classe)
+│   ├── model/            → Modelos de domínio puros, DataError e sanitização da busca
+│   └── repository/       → Interface (contrato) do repositório
 ├── presentation/
 │   ├── components/       → Composables reutilizáveis (MovieCard, estados de loading/erro)
 │   ├── navigation/       → NavGraph e rotas
@@ -48,6 +47,14 @@ app/src/main/java/com/movieapp/
    Em CI, use a variável de ambiente `TMDB_API_KEY`.
 3. Sincronize o Gradle e rode o app (`minSdk 23`, `compileSdk 37`, AGP 9.5 / Gradle 9.6 — use uma versão recente do Android Studio).
 
+## Testes
+
+```bash
+./gradlew testDebugUnitTest
+```
+
+Cobrem os mappers (integridade dos dados da API), a sanitização da busca e o `HomeViewModel`.
+
 ## Funcionalidades
 
 - Listagem de filmes por categoria (Populares, Mais Bem Avaliados, Em Cartaz, Em Breve)
@@ -59,7 +66,7 @@ app/src/main/java/com/movieapp/
 
 ## Próximos passos sugeridos
 
-- Paginação infinita nas listas (já há suporte a `page` nos use cases/API)
+- Paginação infinita nas listas
 - Cache local com Room para uso offline
-- Testes unitários nos ViewModels e Use Cases (estrutura já desacoplada para isso)
+- Testes do MovieDetailViewModel e testes de UI com Compose
 - Favoritos persistidos localmente

@@ -1,3 +1,34 @@
 <resources>
     <string name="app_name">CineApp</string>
+
+    <!-- Home -->
+    <string name="search_placeholder">Buscar filmes…</string>
+    <string name="search_clear">Limpar busca</string>
+    <string name="category_popular">Populares</string>
+    <string name="category_top_rated">Mais Bem Avaliados</string>
+    <string name="category_now_playing">Em Cartaz</string>
+    <string name="category_upcoming">Em Breve</string>
+    <string name="empty_movies_title">Nenhum filme encontrado</string>
+    <string name="empty_movies_subtitle">Tente outra categoria.</string>
+    <string name="empty_search_title">Sem resultados</string>
+    <string name="empty_search_subtitle">Tente buscar por outro título.</string>
+
+    <!-- Estados de erro -->
+    <string name="error_title">Não foi possível carregar</string>
+    <string name="error_retry">Tentar novamente</string>
+    <string name="error_network">Falha de conexão. Verifique sua internet.</string>
+    <string name="error_server">Erro do servidor. Tente novamente.</string>
+    <string name="error_unknown">Erro inesperado. Tente novamente.</string>
+
+    <!-- Detalhes -->
+    <string name="detail_back">Voltar</string>
+    <string name="detail_tagline">“%1$s”</string>
+    <string name="detail_runtime">%1$dh %2$dmin</string>
+    <string name="detail_no_year">—</string>
+    <string name="detail_synopsis">Sinopse</string>
+    <string name="detail_synopsis_empty">Sinopse não disponível.</string>
+    <string name="detail_cast">Elenco</string>
+    <string name="detail_production">Produção</string>
+
+    <string name="rating_format">%1$.1f</string>
 </resources>

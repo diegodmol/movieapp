@@ -6,14 +6,15 @@ import com.movieapp.domain.model.MovieCategory
 import com.movieapp.domain.model.MovieDetail
 
 /**
- * Contrato definido na camada de domínio. A implementação concreta
- * fica na camada de dados (data/repository), respeitando a inversão de dependência.
+ * Contrato da fonte de dados de filmes. Os ViewModels dependem desta interface,
+ * não da implementação (inversão de dependência) — o que permite usar um fake nos testes.
  */
 interface MovieRepository {
 
-    suspend fun getMovies(category: MovieCategory, page: Int = 1): DataResult<List<Movie>>
+    suspend fun getMovies(category: MovieCategory): DataResult<List<Movie>>
 
-    suspend fun searchMovies(query: String, page: Int = 1): DataResult<List<Movie>>
+    /** [query] já deve chegar validada e sanitizada (ver SearchQuery). */
+    suspend fun searchMovies(query: String): DataResult<List<Movie>>
 
     suspend fun getMovieDetail(movieId: Int): DataResult<MovieDetail>
 }

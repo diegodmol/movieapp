@@ -1,20 +1,21 @@
 package com.movieapp.domain.model
 
 /**
- * Wrapper genérico para representar o resultado de uma operação,
- * evitando expor exceptions diretamente para a camada de apresentação.
+ * Resultado de uma operação, sem expor exceptions para a camada de apresentação.
+ * O erro é tipado (não é texto): quem decide a mensagem exibida é a UI, via strings.xml.
  */
 sealed interface DataResult<out T> {
     data class Success<T>(val data: T) : DataResult<T>
-    data class Error(val message: String, val throwable: Throwable? = null) : DataResult<Nothing>
+    data class Error(val error: DataError) : DataResult<Nothing>
 }
 
-inline fun <T> DataResult<T>.onSuccess(action: (T) -> Unit): DataResult<T> {
-    if (this is DataResult.Success) action(data)
-    return this
-}
+enum class DataError {
+    /** Sem conexão, timeout ou falha de rede. */
+    NETWORK,
 
-inline fun <T> DataResult<T>.onError(action: (String) -> Unit): DataResult<T> {
-    if (this is DataResult.Error) action(message)
-    return this
+    /** A API respondeu com erro HTTP. */
+    SERVER,
+
+    /** Resposta inválida ou erro não previsto. */
+    UNKNOWN
 }

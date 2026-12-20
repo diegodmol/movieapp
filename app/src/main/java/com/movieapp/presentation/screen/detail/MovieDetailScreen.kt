@@ -3,6 +3,7 @@ package com.movieapp.presentation.screen.detail
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -25,7 +26,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -39,16 +39,20 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
+import com.movieapp.R
 import com.movieapp.domain.model.CastMember
 import com.movieapp.domain.model.MovieDetail
 import com.movieapp.presentation.components.ErrorState
 import com.movieapp.presentation.components.LoadingState
 import com.movieapp.presentation.components.RatingBadge
+import com.movieapp.presentation.components.messageRes
 
 @Composable
 fun MovieDetailScreen(
@@ -57,6 +61,7 @@ fun MovieDetailScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val movie = uiState.movie
+    val error = uiState.error // cópia local: smart cast não funciona em propriedade delegada (by)
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -65,8 +70,8 @@ fun MovieDetailScreen(
         when {
             uiState.isLoading -> LoadingState(modifier = Modifier.fillMaxSize())
 
-            uiState.errorMessage != null -> ErrorState(
-                message = uiState.errorMessage ?: "Erro ao carregar os detalhes do filme",
+            error != null -> ErrorState(
+                message = stringResource(error.messageRes()),
                 onRetryClick = viewModel::onRetryClick,
                 modifier = Modifier.fillMaxSize()
             )
@@ -85,7 +90,7 @@ fun MovieDetailScreen(
         ) {
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = "Voltar",
+                contentDescription = stringResource(R.string.detail_back),
                 tint = Color.White
             )
         }
@@ -104,9 +109,9 @@ private fun MovieDetailContent(movie: MovieDetail) {
         Column(modifier = Modifier.padding(horizontal = 20.dp)) {
             Spacer(modifier = Modifier.height(16.dp))
 
-            if (!movie.tagline.isNullOrBlank()) {
+            movie.tagline?.let { tagline ->
                 Text(
-                    text = "“${movie.tagline}”",
+                    text = stringResource(R.string.detail_tagline, tagline),
                     style = MaterialTheme.typography.bodyLarge,
                     fontStyle = FontStyle.Italic,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -119,18 +124,18 @@ private fun MovieDetailContent(movie: MovieDetail) {
             Spacer(modifier = Modifier.height(16.dp))
 
             if (movie.genres.isNotEmpty()) {
-                GenreChips(genres = movie.genres.map { it.name })
+                GenreChips(genres = movie.genres)
                 Spacer(modifier = Modifier.height(20.dp))
             }
 
             Text(
-                text = "Sinopse",
+                text = stringResource(R.string.detail_synopsis),
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onBackground
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
-                text = movie.overview.ifBlank { "Sinopse não disponível." },
+                text = movie.overview.ifBlank { stringResource(R.string.detail_synopsis_empty) },
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -138,7 +143,7 @@ private fun MovieDetailContent(movie: MovieDetail) {
             if (movie.cast.isNotEmpty()) {
                 Spacer(modifier = Modifier.height(24.dp))
                 Text(
-                    text = "Elenco",
+                    text = stringResource(R.string.detail_cast),
                     style = MaterialTheme.typography.titleLarge,
                     color = MaterialTheme.colorScheme.onBackground
                 )
@@ -153,7 +158,7 @@ private fun MovieDetailContent(movie: MovieDetail) {
         if (movie.productionCompanies.isNotEmpty()) {
             Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 20.dp)) {
                 Text(
-                    text = "Produção",
+                    text = stringResource(R.string.detail_production),
                     style = MaterialTheme.typography.titleLarge,
                     color = MaterialTheme.colorScheme.onBackground
                 )
@@ -221,33 +226,27 @@ private fun MetaRow(movie: MovieDetail) {
         horizontalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Text(
-            text = movie.releaseDate.take(4).ifBlank { "—" },
+            text = movie.releaseYear ?: stringResource(R.string.detail_no_year),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
-        movie.runtimeMinutes?.takeIf { it > 0 }?.let { minutes ->
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    imageVector = Icons.Filled.Settings,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.height(16.dp)
-                )
-                Spacer(modifier = Modifier.width(4.dp))
-                Text(
-                    text = "${minutes / 60}h ${minutes % 60}min",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
+        // O ícone de engrenagem (Settings) que ficava aqui não representava duração; o texto basta
+        movie.runtimeMinutes?.let { minutes ->
+            Text(
+                text = stringResource(R.string.detail_runtime, minutes / 60, minutes % 60),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
 
-        Text(
-            text = movie.status,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+        movie.status?.let { status ->
+            Text(
+                text = status,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
     }
 }
 
@@ -274,7 +273,7 @@ private fun GenreChips(genres: List<String>) {
 @Composable
 private fun CastRow(cast: List<CastMember>) {
     LazyRow(
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 20.dp),
+        contentPadding = PaddingValues(horizontal = 20.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         items(cast, key = { it.id }) { member ->
@@ -305,14 +304,14 @@ private fun CastItem(member: CastMember) {
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onBackground,
             maxLines = 2,
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+            textAlign = TextAlign.Center
         )
         Text(
             text = member.character,
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+            textAlign = TextAlign.Center
         )
     }
 }
