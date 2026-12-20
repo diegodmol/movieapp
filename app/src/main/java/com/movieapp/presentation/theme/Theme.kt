@@ -5,9 +5,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.platform.LocalView
-import androidx.core.view.WindowCompat
 
 // App é "dark-first" por natureza (experiência de cinema), mas mantemos
 // um fallback claro coerente caso o sistema force light mode.
@@ -45,16 +42,9 @@ fun MovieAppTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit
 ) {
+    // Com targetSdk 35+ o app é sempre edge-to-edge: window.statusBarColor é ignorado.
+    // A cor/contraste das barras do sistema já é tratada por enableEdgeToEdge() na MainActivity.
     val colorScheme = if (darkTheme) DarkColors else LightColors
-    val view = LocalView.current
-
-    if (!view.isInEditMode) {
-        androidx.compose.runtime.SideEffect {
-            val window = (view.context as android.app.Activity).window
-            window.statusBarColor = colorScheme.background.toArgb()
-            WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !darkTheme
-        }
-    }
 
     MaterialTheme(
         colorScheme = colorScheme,

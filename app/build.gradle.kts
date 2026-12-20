@@ -1,26 +1,38 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.hilt)
     alias(libs.plugins.ksp)
 }
 
+// A API Key da TMDB vem do local.properties (que não é versionado), nunca do código.
+// Adicione a linha: TMDB_API_KEY=sua_chave_aqui
+val localProperties = Properties().apply {
+    val file = rootProject.file("local.properties")
+    if (file.exists()) file.inputStream().use { load(it) }
+}
+val tmdbApiKey: String = localProperties.getProperty("TMDB_API_KEY")
+    ?: providers.environmentVariable("TMDB_API_KEY").orNull
+    ?: ""
+
 android {
     namespace = "com.movieapp"
-    compileSdk = 35
+    // As bibliotecas atuais do Compose exigem compileSdk 37 (e AGP 9.2+)
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "com.movieapp"
-        minSdk = 24
-        targetSdk = 35
+        // Lifecycle 2.10+ e o AndroidX atual exigem minSdk 23
+        minSdk = 23
+        targetSdk = 36
         versionCode = 1
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        // ⚠️ Substitua pela sua API Key da TMDB (https://www.themoviedb.org/settings/api)
-        buildConfigField("String", "TMDB_API_KEY", "\"d7d8e6338ae47392eacf2a6606330f8c\"")
+        buildConfigField("String", "TMDB_API_KEY", "\"$tmdbApiKey\"")
         buildConfigField("String", "TMDB_BASE_URL", "\"https://api.themoviedb.org/3/\"")
         buildConfigField("String", "TMDB_IMAGE_BASE_URL", "\"https://image.tmdb.org/t/p/\"")
     }
@@ -34,9 +46,6 @@ android {
                 "proguard-rules.pro"
             )
         }
-        debug {
-            isDebuggable = true
-        }
     }
 
     compileOptions {
@@ -44,15 +53,14 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    kotlinOptions {
-        jvmTarget = "17"
-    }
-
     buildFeatures {
         compose = true
         buildConfig = true
     }
 }
+
+// Com o Kotlin embutido do AGP 9, kotlinOptions { } não existe mais.
+// O jvmTarget passa a seguir compileOptions.targetCompatibility automaticamente.
 
 dependencies {
     implementation(libs.androidx.core.ktx)
@@ -68,6 +76,7 @@ dependencies {
     implementation(libs.androidx.ui.graphics)
     implementation(libs.androidx.ui.tooling.preview)
     implementation(libs.androidx.material3)
+    implementation(libs.androidx.material.icons.core)
     debugImplementation(libs.androidx.ui.tooling)
 
     // Navigation
@@ -76,7 +85,7 @@ dependencies {
     // Hilt
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
-    implementation(libs.androidx.hilt.navigation.compose)
+    implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
 
     // Retrofit + OkHttp
     implementation(libs.retrofit)
@@ -86,8 +95,9 @@ dependencies {
     implementation(libs.okhttp.logging)
     implementation(libs.gson)
 
-    // Coil
+    // Coil 3 (o carregamento de imagens da rede agora é um artefato separado)
     implementation(libs.coil.compose)
+    implementation(libs.coil.network.okhttp)
 
     // Coroutines
     implementation(libs.kotlinx.coroutines.android)

@@ -41,12 +41,12 @@ app/src/main/java/com/movieapp/
 ## Como configurar
 
 1. Crie uma conta gratuita em [themoviedb.org](https://www.themoviedb.org/) e gere uma **API Key (v3 auth)** em `Configurações → API`.
-2. Abra `app/build.gradle.kts` e substitua:
-   ```kotlin
-   buildConfigField("String", "TMDB_API_KEY", "\"YOUR_TMDB_API_KEY_HERE\"")
+2. No arquivo `local.properties` da raiz do projeto (que **não** é versionado), adicione:
+   ```properties
+   TMDB_API_KEY=sua_chave_aqui
    ```
-   pela sua chave real.
-3. Sincronize o Gradle e rode o app (`minSdk 24`, testado a partir do Android Studio Koala/Ladybug+).
+   Em CI, use a variável de ambiente `TMDB_API_KEY`.
+3. Sincronize o Gradle e rode o app (`minSdk 23`, `compileSdk 37`, AGP 9.5 / Gradle 9.6 — use uma versão recente do Android Studio).
 
 ## Funcionalidades
 
