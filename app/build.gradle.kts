@@ -14,6 +14,24 @@ val localProperties = Properties().apply {
     val file = rootProject.file("local.properties")
     if (file.exists()) file.inputStream().use { load(it) }
 }
+// trim(): um espaço sobrando no fim da linha invalidaria a chave na TMDB
+val tmdbApiKey: String = (
+    localProperties.getProperty("TMDB_API_KEY")
+        ?: providers.environmentVariable("TMDB_API_KEY").orNull
+        ?: ""
+    ).trim().removeSurrounding("\"")
+
+if (tmdbApiKey.isEmpty()) {
+    logger.warn(
+        "w: TMDB_API_KEY não configurada. Adicione TMDB_API_KEY=sua_chave no local.properties " +
+            "(raiz do projeto). Sem ela, todas as chamadas à TMDB retornam 401."
+    )
+} else if (tmdbApiKey.startsWith("eyJ")) {
+    logger.warn(
+        "w: TMDB_API_KEY parece ser o 'Token de Leitura da API' (v4). " +
+            "Use a 'Chave da API' (v3, 32 caracteres)."
+    )
+}
 val tmdbApiKey: String = localProperties.getProperty("d7d8e6338ae47392eacf2a6606330f8c")
     ?: providers.environmentVariable("d7d8e6338ae47392eacf2a6606330f8c").orNull
     ?: ""
